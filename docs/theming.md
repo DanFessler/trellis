@@ -182,6 +182,7 @@ On **panels**:
 | `data-frame-only` | The panel is smaller than 160 × 64, so only the icon shows.      |
 | `data-tabbar`     | `hidden` or `overlay`, when the tab bar isn't above the content. |
 | `data-region`     | `stage`, `side` or `floating`.                                   |
+| `data-type`       | The selected view's type. Also on the panel's tab bar.           |
 
 On **tabs**: `data-selected`, `data-focused`, `aria-selected`, `data-type` (the view's type) and `data-badge`. The badge attribute is `"dot"` when the badge is `true`, and `""` for a text or number badge.
 

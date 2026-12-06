@@ -57,6 +57,17 @@ test.describe("vanilla workspace", () => {
     await expect(tab(page, "a")).toBeFocused();
   });
 
+  test("marks each panel with its selected view's type", async ({ page }) => {
+    await expect(panel(page, "left")).toHaveAttribute("data-type", "files");
+    await expect(panel(page, "docs")).toHaveAttribute("data-type", "editor");
+    await tab(page, "search").click();
+    await expect(panel(page, "left")).toHaveAttribute("data-type", "search");
+    await expect(page.locator('[data-trellis-part=tabbar]:has([data-view="search"])')).toHaveAttribute(
+      "data-type",
+      "search",
+    );
+  });
+
   test("drags a tab to a panel edge to split, keeping content state", async ({ page }) => {
     await surface(page, "a").locator("input").fill("hello");
     const target = await box(panel(page, "docs"));

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Panels and their tab bars carry `data-type`, the selected view's type, so a host can style a panel by what it
+  shows, such as a view that should blend into the page around it.
 - Menu items can show as buttons in the bar: give an item `inline: true` and an `icon`. Inline items sit left of the
   ⋯ button in list order while they fit (the bar keeps `--trellis-bar-reserve`, 120px, for its tabs or title), and
   the rest stay in the menu. Style them as the `actions` and `action` parts.

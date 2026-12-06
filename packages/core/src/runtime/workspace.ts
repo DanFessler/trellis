@@ -990,6 +990,10 @@ export function createWorkspace(host: HTMLElement, initialOptions: WorkspaceOpti
       // Mirrored on the bar, which may be detached from the panel (overlay bars).
       setAttr(dom.tabbar, "data-focused", focusedPanel === panelId ? "" : null);
       setAttr(dom.tabbar, "data-single", panel.views.length === 1 ? "" : null);
+      // The selected view's type, so a host can style a panel by what it shows.
+      const selectedType = doc.views[panel.selected]?.type ?? null;
+      setAttr(dom.el, "data-type", selectedType);
+      setAttr(dom.tabbar, "data-type", selectedType);
       // The selected view's icon, copied as nodes (never re-parsed), or its title's first letter.
       const source = records.get(panel.selected)?.icon;
       const letter = titleOf(panel.selected).slice(0, 1).toUpperCase();
