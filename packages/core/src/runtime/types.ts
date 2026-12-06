@@ -367,6 +367,13 @@ export interface WorkspaceHandle {
   ): void;
   /** Dock a floating window beside the stage, or float a docked one back at its previous size. */
   toggleDock(panelOrViewId: string): void;
+  /** Where a panel or view is now, as a placement `open()` takes, to bring a closed view back to the
+   * same spot and size: its panel (`into`) when it shares one, else its neighbour, edge and share
+   * when docked, or its rect when floating. Null when it isn't in the layout. */
+  placementOf(panelOrViewId: string): Placement | null;
+  /** Whether a placement's `beside` node or `into` panel is still in the layout, so `open()` will
+   * put the view there rather than somewhere else. */
+  canPlace(placement: Placement): boolean;
   setTitle(viewId: string, title: string): void;
   setParams(viewId: string, patch: object): void;
   /** Send an error through the workspace's `error` event, as if the workspace had caught it. */

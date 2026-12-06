@@ -8,6 +8,7 @@ import type {
   LayoutNode,
   PanelNode,
   Params,
+  Placement,
   Rect,
   RestoreTarget,
   SplitNode,
@@ -229,6 +230,43 @@ export function restoreTargetFor(doc: LayoutDocument, panelId: string): RestoreT
   const share = own / (own + parent.weights[neighbourIndex]);
   const edge: Edge = parent.axis === "x" ? (after ? "left" : "right") : after ? "top" : "bottom";
   return { kind: "docked", beside: neighbour.id, edge, share };
+}
+
+/**
+ * Where a panel or view is now, as a `Placement` that `open()` takes: hand it back to put a new view
+ * in the same spot at the same size after this one has closed. A view that shares its panel gives
+ * that panel (`into`, at its tab index); a docked panel gives its neighbour, edge and share of their
+ * combined size; a floating one its rect and layer; a hidden one where it would be restored. Null
+ * when the id is not in the layout. Check the result with `canPlace` before using it, since the
+ * neighbour it names may be gone by then.
+ */
+export function placementFor(doc: LayoutDocument, id: string): Placement | null {
+  const owner = locatePanel(doc, id) ? null : panelOfView(doc, id);
+  if (owner && owner.views.length > 1) return { into: owner.id, index: owner.views.indexOf(id) };
+  const panelId = owner?.id ?? id;
+  const target = restoreTargetFor(doc, panelId);
+  if (!target) return null;
+  if (target.kind === "floating") return { float: { ...target.rect }, layer: target.layer };
+  if (target.kind === "tab") return { into: target.panel };
+  // A panel alone at the root has no neighbour to come back beside.
+  if (target.beside === panelId) return null;
+  return { beside: target.beside, edge: target.edge, share: target.share };
+}
+
+/**
+ * Whether `placement` can still put a view where it says: the node a `beside` names is in the
+ * layout, and the panel an `into` names is shown (or is the stage). Named placements and floating
+ * rects always fit.
+ */
+export function canPlace(doc: LayoutDocument, placement: Placement): boolean {
+  if (typeof placement !== "object") return true;
+  if ("beside" in placement) return !!findNode(doc.root, placement.beside);
+  if ("into" in placement) {
+    if (findNode(doc.root, placement.into)?.kind === "stage") return true;
+    const location = locatePanel(doc, placement.into);
+    return !!location && location.where !== "hidden";
+  }
+  return true;
 }
 
 export function parentSplit(root: LayoutNode | null, id: string): SplitNode | null {

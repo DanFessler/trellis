@@ -4,6 +4,8 @@
 
 ### Added
 
+- `ws.placementOf(panelOrViewId)` and `ws.canPlace(placement)`, also `placementFor(doc, id)` and `canPlace(doc, placement)`:
+  where a panel or view is, as a placement `open()` takes, so a closed view can reopen at the same spot and size.
 - `tabbar: "overlay-tabs"`: like `"overlay"`, but the bar stays over the content while the view is selected
   with other views in its panel too, showing their tabs, so the content keeps its full height.
 - Panels and their tab bars carry `data-type`, the selected view's type, so a host can style a panel by what it

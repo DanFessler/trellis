@@ -150,6 +150,8 @@ const types = {
 | `toggleDock(panelOrViewId)`         | Docks a floating panel beside the stage, along its longer side, and widens the framing to show both. Floats a docked panel back at its remembered size. See [Floating](./floating.md#dock-beside-the-stage). |
 | `hide(panelOrViewId, { toward? }?)` | Hides a panel, or a single tab if the view shares its panel. Animates toward an `Element` or `Rect`.                                                                                                         |
 | `restore(panelId, { from? }?)`      | Restores a hidden panel. Animates from an `Element` or `Rect`.                                                                                                                                               |
+| `placementOf(panelOrViewId)`        | Where a panel or view is now, as a placement `open()` takes, or `null`. See [Reopening where it was](./opening-views.md#reopening-where-it-was).                                                             |
+| `canPlace(placement)`               | Whether the `beside` node or `into` panel a placement names is still in the layout.                                                                                                                          |
 
 Animation targets (`open({ from })`, `hide({ toward })`, `restore({ from })` and `hideToward`) take an `Element`, or a `Rect` in pixels relative to the workspace's top-left corner.
 

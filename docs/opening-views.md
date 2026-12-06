@@ -84,6 +84,20 @@ A type's `allow` rules apply to `open()` too. If the requested placement would p
 <ViewType id="tools" title="Tools" allow={{ stage: false }} />
 ```
 
+### Reopening where it was
+
+Hiding keeps a panel where it was, but a closed view is gone, so the next `open()` uses the default placement again. To bring it back where the user left it, ask for its placement while it's open and hand that back next time. `ws.placementOf(panelOrViewId)` returns a placement for `open()`: the panel it shares (`{ into, index }`), its neighbour, edge and share of their combined size when docked, or its rect and layer when floating, so it comes back at the same size too. `ws.canPlace(placement)` says whether the neighbour or panel it names is still there. The same functions, `placementFor(doc, id)` and `canPlace(doc, placement)`, work on a document.
+
+```ts
+let last: Placement | null = null;
+ws.subscribe(() => {
+  const view = ws.views({ type: "files" }).find((v) => v.placement !== "hidden");
+  if (view) last = ws.placementOf(view.id);
+});
+const reopen = () =>
+  ws.open("files", { placement: last && ws.canPlace(last) ? last : { beside: "chat", edge: "bottom" } });
+```
+
 ## Reuse and singletons
 
 `reuse` finds an existing view of the same type and reveals it instead of opening another. It takes one of these values:

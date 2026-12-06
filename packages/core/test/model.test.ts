@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createDocument, layout as L } from "../src/model/builder";
 import {
   addTab,
+  canPlace,
   closeView,
   detachView,
   floatPanel,
@@ -9,7 +10,9 @@ import {
   insertPanel,
   locatePanel,
   panelOfView,
+  placementFor,
   reorderTabs,
+  removePanel as removePanelFor,
   restorePanel,
   sanitize,
   selectView,
@@ -194,6 +197,44 @@ describe("document operations", () => {
     const hidden = hidePanel(floating, "outline");
     expect(hidden.hidden[0].restore).toMatchObject({ kind: "floating", layer: "overlay" });
     expect(restorePanel(hidden, "outline", "overlay").floating).toHaveLength(1);
+  });
+  it("gives a closed panel's placement back, at the same spot and size", () => {
+    const doc = ide();
+    const placement = placementFor(doc, "outline")!;
+    expect(placement).toMatchObject({ beside: "stage", edge: "right" });
+    expect((placement as { share: number }).share).toBeCloseTo(0.25);
+    let closed = closeView(doc, "outline");
+    expect(canPlace(closed, placement)).toBe(true);
+    closed = { ...closed, views: { ...closed.views, again: { type: "outline" } } };
+    const back = insertPanel(closed, panel("p", "again"), placement as { beside: string; edge: "right"; share: number });
+    const root = back.root as SplitNode;
+    expect(root.children.map((c) => c.id)).toEqual(["left", "stage", "p"]);
+    expect(root.weights[2]).toBeCloseTo(0.2);
+    expect(root.weights[1]).toBeCloseTo(0.6);
+  });
+  it("places a view that shares its panel into that panel, and a float at its rect", () => {
+    const doc = ide();
+    expect(placementFor(doc, "b")).toEqual({ into: "docs", index: 1 });
+    expect(placementFor(doc, "nothing")).toBeNull();
+    const rect = { x: 0.1, y: 0.2, w: 0.3, h: 0.4 };
+    const floating = floatPanel(removePanelFor(doc, "outline"), panel("outline", "outline"), rect, "overlay");
+    expect(placementFor(floating, "outline")).toEqual({ float: rect, layer: "overlay" });
+    const hidden = hidePanel(doc, "outline");
+    expect(placementFor(hidden, "outline")).toMatchObject({ beside: "stage", edge: "right" });
+  });
+  it("says when a remembered placement's neighbour is gone", () => {
+    const doc = ide();
+    const placement = placementFor(doc, "left")!;
+    expect(placement).toMatchObject({ beside: "stage", edge: "left" });
+    expect(canPlace(doc, placement)).toBe(true);
+    expect(canPlace(doc, { beside: "gone", edge: "left" })).toBe(false);
+    expect(canPlace(doc, { into: "docs" })).toBe(true);
+    expect(canPlace(doc, { into: "stage" })).toBe(true);
+    expect(canPlace(hidePanel(doc, "left"), { into: "left" })).toBe(false);
+    expect(canPlace(doc, "side")).toBe(true);
+    expect(canPlace(doc, { float: { x: 0, y: 0, w: 1, h: 1 } })).toBe(true);
+    // A panel alone in the layout has no neighbour to name.
+    expect(placementFor(createDocument(L.panel({ id: "only" }, L.view("x", { id: "x" }))), "only")).toBeNull();
   });
   it("sanitizes broken documents", () => {
     const broken = {

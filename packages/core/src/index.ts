@@ -1,7 +1,7 @@
 export { createWorkspace } from "./runtime/workspace";
 export { createDocument, layout } from "./model/builder";
 export type { LayoutSpec, ViewSpec, PanelSpec, SplitSpec, StageSpec, FloatSpec } from "./model/builder";
-export { emptyDocument, sanitize } from "./model/document";
+export { canPlace, emptyDocument, placementFor, sanitize } from "./model/document";
 /** World geometry (0–1) of every node in a layout tree; useful for minimaps and overviews. */
 export { layoutRects } from "./model/tree";
 export type { Entry as LayoutEntry, LayoutMetrics } from "./model/tree";

@@ -2,6 +2,7 @@ import { createDocument, type LayoutSpec } from "../model/builder";
 import { dragBoundary } from "../model/resize";
 import { leafIds } from "../model/spatial";
 import {
+  canPlace,
   clampFloat,
   closeView as closeViewInDoc,
   detachView,
@@ -10,6 +11,7 @@ import {
   hidePanel,
   insertPanel,
   locatePanel,
+  placementFor,
   raiseFloat,
   removePanel,
   restorePanel,
@@ -3121,6 +3123,8 @@ export function createWorkspace(host: HTMLElement, initialOptions: WorkspaceOpti
     float,
     dock,
     toggleDock,
+    placementOf: (id: string) => placementFor(doc, id),
+    canPlace: (placement: Placement) => canPlace(doc, placement),
     setTitle,
     setParams,
     navigation: {
