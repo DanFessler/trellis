@@ -98,6 +98,8 @@ export interface ViewRules {
   /** Tab bar: "always" (default) sits above the content; "auto" hides it while the view is alone
    * in its panel; "never" always hides it (rearrange from the menu or API); "overlay" lays it over
    * the top of a lone view, whose content extends underneath and draws its own title bar using
-   * `--trellis-titlebar-height` and `--trellis-titlebar-inset-end`. */
-  tabbar?: "always" | "auto" | "never" | "overlay";
+   * `--trellis-titlebar-height` and `--trellis-titlebar-inset-end`; "overlay-tabs" is "overlay" that
+   * stays over the content with other views in the panel too, showing their tabs, while this view
+   * is selected. */
+  tabbar?: "always" | "auto" | "never" | "overlay" | "overlay-tabs";
 }

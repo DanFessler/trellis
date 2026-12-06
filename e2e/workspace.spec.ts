@@ -442,6 +442,69 @@ test.describe("vanilla workspace", () => {
     await page.mouse.up();
   });
 
+  test("a press on a bar shields content at once, and a release it missed ends it", async ({ page }) => {
+    const bar = page.locator('[data-trellis-part=tabbar]:has([data-view="outline"])');
+    const content = surface(page, "outline").locator("[data-trellis-part=content]");
+    const b = await box(bar);
+    await page.evaluate(() =>
+      window.addEventListener("pointerdown", (e) => ((window as any).pressedId = e.pointerId), {
+        once: true,
+      }),
+    );
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    // Before the pointer has moved far enough to start a drag: an iframe under the bar mustn't
+    // take the moves or the release.
+    await expect(page.locator(".trellis")).toHaveAttribute("data-pressed", "");
+    await expect(content).toHaveCSS("pointer-events", "none");
+    // The release happened somewhere this window didn't hear; the next move, with no button
+    // held, ends the press instead of starting a drag.
+    await page.evaluate(
+      ({ x, y }) =>
+        window.dispatchEvent(
+          new PointerEvent("pointermove", {
+            pointerId: (window as any).pressedId,
+            pointerType: "mouse",
+            buttons: 0,
+            clientX: x,
+            clientY: y,
+          }),
+        ),
+      { x: b.x + b.width / 2, y: b.y + b.height / 2 + 200 },
+    );
+    await expect(page.locator(".trellis")).not.toHaveAttribute("data-pressed");
+    await expect(page.locator(".trellis")).not.toHaveAttribute("data-dragging");
+    await expect(content).not.toHaveCSS("pointer-events", "none");
+    await page.mouse.up();
+  });
+
+  test("an overlay-tabs view keeps its bar over the content with other tabs, showing them", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const w = window as any;
+      w.ws.update({ types: { ...w.types, outline: { ...w.types.outline, tabbar: "overlay-tabs" } } });
+      w.ws.open("files", { placement: { into: "right" }, focus: false });
+      w.ws.select("outline");
+    });
+    const bar = page.locator('[data-trellis-part=tabbar]:has([data-view="outline"])');
+    await expect(bar).toHaveAttribute("data-overlay", "");
+    await expect(tab(page, "files")).toHaveCSS("opacity", "1");
+    // The content runs under the bar, to the panel's top.
+    const p = await box(panel(page, "right"));
+    expect((await box(surface(page, "outline"))).y).toBeCloseTo(p.y, 0);
+    // A tab dropped on the overlaid bar joins the panel's tabs.
+    const b = await box(bar);
+    await drag(page, center(await box(tab(page, "search"))), {
+      x: b.x + b.width - 40,
+      y: b.y + b.height / 2,
+    });
+    await expect.poll(() => panelOf(page, "search")).toBe("right");
+    // Another view selected in the panel gets the usual bar above it.
+    await tab(page, "files").click();
+    await expect(bar).not.toHaveAttribute("data-overlay");
+  });
+
   test("opens views with placement, reuse and singletons", async ({ page }) => {
     const result = await page.evaluate(() => {
       const ws = (window as any).ws;

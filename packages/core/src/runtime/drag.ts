@@ -70,6 +70,8 @@ export interface DragHost {
   viewport(): { w: number; h: number };
   inset(): number;
   tabbarHeight(panel: PanelNode): number;
+  /** The band at a panel's top that takes tab drops: its bar, also when overlaid on the content. */
+  tabDropHeight(panel: PanelNode): number;
   toScreen(world: Rect): Rect;
   fromScreen(p: { x: number; y: number }): { x: number; y: number };
   /** Right to left: tabs run leftward and floating rects are measured from the right. */
@@ -243,7 +245,11 @@ export function createDragController(host: DragHost) {
     const controller = new AbortController();
     const signal = controller.signal;
     const onMove = (ev: PointerEvent) => {
-      if (session && ev.pointerId === session.pointerId) move(ev);
+      if (!session || ev.pointerId !== session.pointerId) return;
+      // A mouse whose button is already up was released where this window couldn't hear it, such
+      // as over an iframe: end there instead of dragging with no button held.
+      if (ev.pointerType === "mouse" && ev.buttons === 0) return end(true);
+      move(ev);
     };
     const onUp = (ev: PointerEvent) => {
       if (!session || ev.pointerId !== session.pointerId) return;
@@ -269,6 +275,9 @@ export function createDragController(host: DragHost) {
       { signal, capture: true },
     );
     host.lifetime.add(() => controller.abort());
+    // From the press on, not only once the drag starts: a pointer that leaves the bar straight
+    // over an iframe would otherwise take its moves and release into the frame.
+    host.root.setAttribute("data-pressed", "");
     cleanup = () => controller.abort();
   }
 
@@ -528,7 +537,7 @@ export function createDragController(host: DragHost) {
 
   /** Tab-bar drops insert at an index (Trellis addition). */
   function tabTarget(panel: PanelNode, p: { x: number; y: number }, screen: Rect): DropTarget | null {
-    const bar = host.tabbarHeight(panel);
+    const bar = host.tabDropHeight(panel);
     if (!bar || !(p.x >= screen.x && p.x <= screen.x + screen.w && p.y >= screen.y && p.y <= screen.y + bar))
       return null;
     const dom = host.panelDom(panel.id);
@@ -814,6 +823,7 @@ export function createDragController(host: DragHost) {
       /* ignore */
     }
     host.root.removeAttribute("data-dragging");
+    host.root.removeAttribute("data-pressed");
     host.root.removeAttribute("data-drop");
     if (!d.active) return endPending(d, commit);
     suppressClickUntil = performance.now() + 350;

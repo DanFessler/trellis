@@ -798,6 +798,8 @@ export function createWorkspace(host: HTMLElement, initialOptions: WorkspaceOpti
    * bar underneath), or not at all. A tab group always gets a normal bar. */
   function barMode(panel: PanelNode | null): "normal" | "overlay" | "hidden" {
     if (!panel) return "normal";
+    // Stays over the content while it's selected, however many views share the panel.
+    if (typeOf(panel.selected).tabbar === "overlay-tabs") return "overlay";
     const modes = panel.views.map((v) => typeOf(v).tabbar ?? "always");
     if (modes.every((m) => m === "never")) return "hidden";
     if (panel.views.length === 1 && modes[0] === "auto")
@@ -1007,7 +1009,8 @@ export function createWorkspace(host: HTMLElement, initialOptions: WorkspaceOpti
         );
       }
       // A lone view's overlaid bar hides its tab, and the tab's close button with it.
-      const loneClose = barMode(panel) === "overlay" && userClosable(panel.selected);
+      const loneClose =
+        panel.views.length === 1 && barMode(panel) === "overlay" && userClosable(panel.selected);
       setAttr(dom.closeButton, "hidden", loneClose ? null : "");
       setAttr(dom.closeButton, "title", loneClose ? `Close ${titleOf(panel.selected)}` : null);
       syncActions(dom, panel);
@@ -2967,6 +2970,8 @@ export function createWorkspace(host: HTMLElement, initialOptions: WorkspaceOpti
     viewport: () => viewport,
     inset: pad,
     tabbarHeight: (panel) => barHeight(panel),
+    // An overlaid bar takes up no room, but a drop on it still joins the panel's tabs.
+    tabDropHeight: (panel) => (barMode(panel) === "hidden" ? 0 : tabbarHeight),
     toScreen,
     fromScreen,
     rtl: () => rtl,

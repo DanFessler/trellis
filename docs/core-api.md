@@ -88,12 +88,13 @@ A type with neither `mount` nor `iframe` renders nothing itself. Adapters use th
 
 ### Tab bar modes
 
-| Value       | Tab bar                                                                                                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `"always"`  | Sits above the content.                                                                                                                                             |
-| `"auto"`    | Hides while the view is alone in its panel.                                                                                                                         |
-| `"never"`   | Always hidden. Users rearrange the view from the menu, and you can from the API.                                                                                    |
-| `"overlay"` | Floats over a lone view's content. The content extends underneath and draws its own title bar using `--trellis-titlebar-height` and `--trellis-titlebar-inset-end`. |
+| Value            | Tab bar                                                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `"always"`       | Sits above the content.                                                                                                                                                                                                  |
+| `"auto"`         | Hides while the view is alone in its panel.                                                                                                                                                                              |
+| `"never"`        | Always hidden. Users rearrange the view from the menu, and you can from the API.                                                                                                                                         |
+| `"overlay"`      | Floats over a lone view's content. The content extends underneath and draws its own title bar using `--trellis-titlebar-height` and `--trellis-titlebar-inset-end`.                                                      |
+| `"overlay-tabs"` | Like `"overlay"`, and stays over the content while the view is selected with other views in its panel too, showing their tabs. For content that should run under the bar, such as a page that blends into the workspace. |
 
 See [Overlay tab bars](./theming.md#overlay-tab-bars).
 

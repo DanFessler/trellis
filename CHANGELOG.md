@@ -4,6 +4,8 @@
 
 ### Added
 
+- `tabbar: "overlay-tabs"`: like `"overlay"`, but the bar stays over the content while the view is selected
+  with other views in its panel too, showing their tabs, so the content keeps its full height.
 - Panels and their tab bars carry `data-type`, the selected view's type, so a host can style a panel by what it
   shows, such as a view that should blend into the page around it.
 - Menu items can show as buttons in the bar: give an item `inline: true` and an `icon`. Inline items sit left of the
@@ -40,6 +42,9 @@
 
 ### Fixed
 
+- A drag pressed on a tab bar and pulled straight over an iframe, such as a strip over a framed page, now starts:
+  content ignores the pointer from the press on, not only once the drag starts. A move with no button held ends a
+  press whose release was missed, instead of leaving the panel grabbed.
 - **Close other tabs** closed tabs whose type isn't closable.
 - Releasing a divider or floating-panel resize over an iframe no longer leaves the workspace stuck mid-resize. Content
   ignores the pointer during a resize, as it already did during a drag, and a resize also ends if it loses the
