@@ -24,6 +24,7 @@ import {
 import { createDragController, DROP_SLOT, SOURCE_SLOT, type DragController, type Region } from "./drag";
 import { createNavigator, type Navigator } from "./navigation";
 import {
+  declaredMinimum,
   findNode,
   findStage,
   layoutRects,
@@ -34,6 +35,7 @@ import {
   type LayoutMetrics,
 } from "../model/tree";
 import type {
+  Axis,
   FloatingLayer,
   LayoutDocument,
   LayoutNode,
@@ -2755,9 +2757,23 @@ export function createWorkspace(host: HTMLElement, initialOptions: WorkspaceOpti
     return {
       width: viewport.w - pad() * 2,
       height: viewport.h - pad() * 2,
-      min: (node, axis) =>
-        (node.kind === "stage" && !node.child ? 120 : axis === "x" ? PANEL_MIN.w : tabbarHeight + 28) + gap,
+      min: (node, axis) => declaredMinimum(node, axis, baseMin, panelMinOf),
     };
+  }
+  function baseMin(node: LayoutNode, axis: Axis): number {
+    return (
+      (node.kind === "stage" && !node.child ? 120 : axis === "x" ? PANEL_MIN.w : tabbarHeight + 28) + gap
+    );
+  }
+  /** A panel's own minimum from its views' `panelMinSize`, with its share of the gap. */
+  function panelMinOf(panel: PanelNode, axis: Axis): number {
+    let m = 0;
+    for (const v of panel.views) {
+      const size = doc.views[v] ? typeOf(v).panelMinSize : undefined;
+      const own = axis === "x" ? size?.width : size?.height;
+      if (own && own > m) m = own;
+    }
+    return m ? m + gap : 0;
   }
   /** A split with the proportions it actually has on screen (weights with minimums applied). */
   function effectiveSplit(id: string): SplitNode | null {

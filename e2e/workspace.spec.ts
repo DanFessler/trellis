@@ -505,6 +505,18 @@ test.describe("vanilla workspace", () => {
     await expect(bar).not.toHaveAttribute("data-overlay");
   });
 
+  test("a divider can't squeeze a panel below its views' panelMinSize", async ({ page }) => {
+    await page.evaluate(() => {
+      const w = window as any;
+      w.ws.update({ types: { ...w.types, outline: { ...w.types.outline, panelMinSize: { width: 300 } } } });
+    });
+    const divider = page.locator("[data-trellis-part=divider]").last();
+    const d = await box(divider);
+    // Drag the divider left of the outline panel far to the right, past its minimum.
+    await drag(page, center(d), { x: 1190, y: d.y + d.height / 2 });
+    await expect.poll(async () => (await box(panel(page, "right"))).width).toBeGreaterThanOrEqual(299);
+  });
+
   test("opens views with placement, reuse and singletons", async ({ page }) => {
     const result = await page.evaluate(() => {
       const ws = (window as any).ws;

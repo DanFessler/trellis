@@ -48,6 +48,11 @@ function typeFromTemplate(template: HTMLTemplateElement): [string, ViewTypeDefin
   };
   if (d.minWidth || d.minHeight)
     def.minSize = { width: Number(d.minWidth ?? 0), height: Number(d.minHeight ?? 0) };
+  if (d.panelMinWidth || d.panelMinHeight)
+    def.panelMinSize = {
+      ...(d.panelMinWidth ? { width: Number(d.panelMinWidth) } : {}),
+      ...(d.panelMinHeight ? { height: Number(d.panelMinHeight) } : {}),
+    };
   if (d.iframe) {
     const src = d.iframe;
     def.iframe = (view) =>

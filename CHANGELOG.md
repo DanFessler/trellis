@@ -4,6 +4,9 @@
 
 ### Added
 
+- `panelMinSize` on a view type: the smallest a docked panel holding the view may be. Dividers, pushes and docking
+  keep the panel at least that size, and splits around it make room; a workspace too small to fit it scales the group
+  down, as with any minimum.
 - `ws.placementOf(panelOrViewId)` and `ws.canPlace(placement)`, also `placementFor(doc, id)` and `canPlace(doc, placement)`:
   where a panel or view is, as a placement `open()` takes, so a closed view can reopen at the same spot and size.
 - `tabbar: "overlay-tabs"`: like `"overlay"`, but the bar stays over the content while the view is selected

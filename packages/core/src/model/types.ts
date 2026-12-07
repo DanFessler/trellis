@@ -91,6 +91,11 @@ export interface ViewRules {
   closable?: boolean;
   /** Content lays out at no less than this size and scales down below it. */
   minSize?: { width: number; height: number };
+  /** The smallest a docked panel holding this view may be, in pixels: dividers, pushes and docking
+   * keep it at least this size, and a split around it needs the room. Where the workspace is too
+   * small to fit it, the group scales down as with any minimum. The largest of a panel's views
+   * counts, selected or not, so switching tabs never moves the layout. */
+  panelMinSize?: { width?: number; height?: number };
   /** Below `minSize`: "interactive" (default) scales content down and keeps it usable; "inert"
    * scales it down and ignores input until it's back at full size; `false` never scales it, so
    * content lays out at whatever size its panel has. */

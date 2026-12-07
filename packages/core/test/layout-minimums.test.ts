@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutRects, type LayoutMetrics } from "../src/model/tree";
+import { declaredMinimum, layoutRects, type LayoutMetrics } from "../src/model/tree";
 import type { LayoutNode, PanelNode, SplitNode } from "../src/model/types";
 
 /** Minimum sizes and local scaling: minimums hold in each group's own layout space; a group whose
@@ -150,5 +150,45 @@ describe("layout minimums", () => {
     const root = row("r", [panel("a"), panel("b")], [0.02, 0.98]);
     layoutRects(root, metrics());
     expect(root.weights).toEqual([0.02, 0.98]);
+  });
+});
+
+describe("declared panel minimums", () => {
+  const base = () => 100;
+  const declare = (sizes: Record<string, number>) => (p: PanelNode) => sizes[p.id] ?? 0;
+
+  it("a panel's own minimum wins over the base, and nests through splits", () => {
+    const declared = declare({ a: 400 });
+    expect(declaredMinimum(panel("a"), "x", base, declared)).toBe(400);
+    expect(declaredMinimum(panel("b"), "x", base, declared)).toBe(100);
+    // Along a row: the declared panel plus its siblings' base; across a column: the largest.
+    expect(declaredMinimum(row("r", [panel("a"), panel("b")]), "x", base, declared)).toBe(500);
+    expect(declaredMinimum(column("c", [panel("a"), panel("b")]), "x", base, declared)).toBe(400);
+    // A split with nothing declared inside keeps the base, scaling its own children as before.
+    expect(declaredMinimum(row("r2", [panel("b"), panel("c")]), "x", base, declared)).toBe(100);
+  });
+
+  it("keeps the declared panel at its minimum when laid out", () => {
+    const declared = declare({ a: 400 });
+    const m: LayoutMetrics = {
+      width: 1000,
+      height: 600,
+      min: (n, axis) => declaredMinimum(n, axis, () => 100, declared),
+    };
+    const root = row("r", [column("left", [panel("a"), panel("x")]), panel("b"), panel("c")], [1, 4, 4]);
+    const e = layoutRects(root, m);
+    close(px(e, "a", m).w, 400);
+    close(e.get("a")!.scale ?? 1, 1);
+  });
+
+  it("scales the group down when the workspace can't fit it", () => {
+    const declared = declare({ a: 400 });
+    const m: LayoutMetrics = {
+      width: 500,
+      height: 600,
+      min: (n, axis) => declaredMinimum(n, axis, () => 100, declared),
+    };
+    const e = layoutRects(row("r", [panel("a"), panel("b"), panel("c")]), m);
+    expect(e.get("a")!.scale).toBeCloseTo(500 / 600, 6);
   });
 });

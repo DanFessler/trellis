@@ -27,6 +27,31 @@ export interface LayoutMetrics {
   min(node: LayoutNode, axis: Axis): number;
 }
 
+/**
+ * A node's minimum along `axis` when some panels declare one of their own (`declared`, 0 for
+ * none): a panel's is the larger of `base` and its own; a split's along its axis is the sum of its
+ * children's, and across it their largest. A split with no declared minimum inside keeps `base`,
+ * so it scales its children down itself as before.
+ */
+export function declaredMinimum(
+  node: LayoutNode,
+  axis: Axis,
+  base: (node: LayoutNode, axis: Axis) => number,
+  declared: (panel: PanelNode, axis: Axis) => number,
+): number {
+  const inner = (n: LayoutNode): number => {
+    if (n.kind === "panel") return declared(n, axis);
+    const child = n.kind === "stage" ? n.child : null;
+    if (n.kind === "stage") return child ? inner(child) : 0;
+    const own = n.children.map(inner);
+    if (!own.some((m) => m > 0)) return 0;
+    return n.axis === axis
+      ? sum(n.children.map((c, i) => Math.max(base(c, axis), own[i])))
+      : Math.max(...own);
+  };
+  return Math.max(base(node, axis), inner(node));
+}
+
 /** World geometry of every node, as fractions of the whole layout. With metrics, each group keeps
  * its children at their minimums (in its own layout space) and scales down when they can't fit. */
 export function layoutRects(node: LayoutNode | null, metrics?: LayoutMetrics): Map<string, Entry> {
